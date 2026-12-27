@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Book" ADD COLUMN "xray" TEXT;
+ALTER TABLE "Book" ADD COLUMN "xrayEm" DATETIME;

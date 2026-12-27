@@ -1,0 +1,534 @@
+// Esquema da Biblioteca Digital
+// Documentação: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Book {
+  id       String  @id @default(cuid())
+  title    String
+  author   String?
+  /// "EPUB" ou "PDF" (SQLite não suporta enum).
+  format   String
+  /// Caminho do arquivo relativo à pasta de storage, nunca exposto ao cliente.
+  filePath String
+  fileSize Int
+
+  /// Metadados lidos do próprio arquivo no envio.
+  coverPath   String?
+  language    String?
+  publisher   String?
+  isbn        String?
+  description String?
+  publishedAt String?
+
+  /// Posição de leitura: CFI para EPUB, número da página para PDF.
+  location   String?
+  percent    Float  @default(0)
+  totalPages Int?
+
+  /// "quero_ler" | "lendo" | "lido"
+  status   String  @default("quero_ler")
+  favorite Boolean @default(false)
+  /// Nota de 1 a 10 que a pessoa dá ao livro.
+  rating   Int?
+
+  addedAt    DateTime  @default(now())
+  lastReadAt DateTime?
+  finishedAt DateTime?
+
+  /// Tempo de leitura acumulado, medido no leitor enquanto a aba está à
+  /// vista e há atividade.
+  segundosLendo Int @default(0)
+  /// Sessão do Claude Code do parceiro de leitura deste livro, para a
+  /// conversa continuar de onde parou.
+  parceiroSessao String?
+
+  /// "Minha ordem": a posição que o usuário escolheu arrastando as capas.
+  /// Fracionária: pôr um livro entre dois é tirar a média das vizinhas,
+  /// sem renumerar os outros.
+  ordem       Float      @default(0)
+  categoriaId String?
+  categoria   Categoria? @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
+
+  tags       TagOnBook[]
+  bookmarks  Bookmark[]
+  highlights Highlight[]
+  desenhos   Desenho[]
+  mensagens  MensagemParceiro[]
+
+  // Estudo: cada livro tem os seus.
+  artigos       Artigo[]
+  mapas         MapaMental[]
+  questionarios Questionario[]
+  tarefas       TarefaEstudo[]
+  flashcards    Flashcard[]
+
+  /// Texto reconhecido por OCR, página a página (PDF sem texto legível).
+  paginasOcr PaginaOcr[]
+
+  /// Palavras consultadas no dicionário durante a leitura.
+  vocabulario Vocabulo[]
+
+  /// O professor do livro (a conversa da área de estudo).
+  professor Professor?
+
+  /// X-Ray do livro (como o do Kindle), feito pela IA: JSON
+  /// `{ itens: [{ nome, tipo, descricao, apelidos }] }`. Nulo até pedirem.
+  xray   String?
+  xrayEm DateTime?
+
+  /// E-book refeito de um PDF (lib/fluido.ts): o id do PDF de onde saiu.
+  /// Sem relação de propósito — apagar o PDF não apaga o e-book.
+  fluidoDe String?
+
+  @@index([status])
+  @@index([lastReadAt])
+  @@index([categoriaId])
+}
+
+/// Categoria criada pelo usuário. Não é filtro: na biblioteca, cada uma vira
+/// uma seção abaixo dos livros sem categoria, com título à mão e uma linha.
+/// Cada livro fica em uma só.
+model Categoria {
+  id       String   @id @default(cuid())
+  nome     String   @unique
+  /// Posição da seção na biblioteca.
+  ordem    Float    @default(0)
+  criadaEm DateTime @default(now())
+
+  livros Book[]
+}
+
+model Tag {
+  id    String      @id @default(cuid())
+  name  String      @unique
+  books TagOnBook[]
+}
+
+model TagOnBook {
+  bookId String
+  tagId  String
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, tagId])
+  @@index([tagId])
+}
+
+model Bookmark {
+  id       String   @id @default(cuid())
+  bookId   String
+  /// CFI (EPUB) ou número da página (PDF).
+  location String
+  label    String?
+  createdAt DateTime @default(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+}
+
+model Highlight {
+  id       String  @id @default(cuid())
+  bookId   String
+  /// EPUB: intervalo CFI. PDF: número da página.
+  location String
+  texto    String
+  note     String?
+  /// "amarelo" | "verde" | "azul" | "rosa" | "nota" (nota sem grifo)
+  color    String  @default("amarelo")
+  /// Só PDF: retângulos do grifo em JSON, `[[x, y, largura, altura], …]`,
+  /// em frações da página (0–1) — valem para qualquer zoom.
+  rects    String?
+  createdAt DateTime @default(now())
+
+  /// Revisão espaçada. `revisarEm` nulo = grifo que nunca entrou na revisão.
+  revisarEm     DateTime?
+  /// Dias até a próxima revisão depois de lembrar.
+  intervalo     Int       @default(0)
+  revisoes      Int       @default(0)
+  ultimaRevisao DateTime?
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+  @@index([revisarEm])
+}
+
+/// O que foi desenhado ou escrito solto numa página de PDF.
+model Desenho {
+  bookId String
+  pagina Int
+  /// JSON `{ tracos, textos }` em frações da página (0–1).
+  dados     String
+  updatedAt DateTime @updatedAt
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, pagina])
+}
+
+/// Artigo de estudo sobre o livro, em Markdown. Escrito pela pessoa — a IA
+/// só faz rascunho quando pedem.
+model Artigo {
+  id           String   @id @default(cuid())
+  bookId       String
+  titulo       String
+  conteudo     String   @default("")
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+}
+
+/// Mapa mental gerado pela IA de uma parte do livro (ou dele inteiro), em
+/// Markdown — títulos e tópicos aninhados, que a tela desenha como mapa.
+model MapaMental {
+  id       String   @id @default(cuid())
+  bookId   String
+  titulo   String
+  /// De onde veio: "Livro inteiro", "Capítulo 1: …", "Páginas 12–30"…
+  fonte    String
+  markdown String
+  criadoEm DateTime @default(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+}
+
+/// Perguntas geradas pela IA para ver se a pessoa entendeu. `perguntas` e
+/// `respostas` são JSON.
+model Questionario {
+  id        String   @id @default(cuid())
+  bookId    String
+  titulo    String
+  fonte     String
+  perguntas String
+  respostas String?
+  acertos   Int?
+  criadoEm  DateTime @default(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+}
+
+/// Uma geração pedida à IA (mapa, perguntas, rascunho de artigo). Roda no
+/// servidor, fora da tela: dá para sair da página e voltar.
+model TarefaEstudo {
+  id     String @id @default(cuid())
+  bookId String
+  /// "mapa" | "perguntas" | "artigo"
+  tipo   String
+  fonte  String
+  /// "rodando" | "pronto" | "erro"
+  estado String @default("rodando")
+  erro   String?
+  /// Id do mapa, questionário ou artigo criado ao terminar.
+  resultadoId String?
+  criadaEm    DateTime @default(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId, criadaEm])
+}
+
+/// Conversa com o parceiro de leitura, por livro.
+model MensagemParceiro {
+  id     String @id @default(cuid())
+  bookId String
+  /// "voce" | "parceiro"
+  papel  String
+  texto  String
+  /// Onde a pergunta foi feita: "pág. 12", ou o trecho selecionado.
+  contexto  String?
+  createdAt DateTime @default(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId, createdAt])
+}
+
+/// Um registro por dia em que houve leitura, para a sequência do painel.
+model ReadingDay {
+  /// Data em AAAA-MM-DD.
+  date String @id
+  /// Tempo lido no dia, somado pelo leitor.
+  segundos Int @default(0)
+}
+
+/// Dia em que algum artigo da aba Artigos foi lido (o leitor salvou
+/// progresso nele). Separado do ReadingDay: o calendário e a sequência de
+/// artigos, no painel, são deles.
+model DiaLeituraArtigo {
+  /// Data em AAAA-MM-DD.
+  date String @id
+}
+
+/// Linha única de configuração da biblioteca.
+model Setting {
+  id         Int @id @default(1)
+  annualGoal Int @default(12)
+  /// Título da seção do topo da biblioteca, a dos livros sem categoria.
+  /// Nulo = "sem categoria".
+  nomeSemCategoria String?
+}
+
+/// Artigo da aba Artigos: escrito, colado ou transcrito de um vídeo do
+/// YouTube. Não pertence a livro nenhum — os artigos de estudo de cada livro
+/// são o `Artigo`.
+model ArtigoAvulso {
+  id       String  @id @default(cuid())
+  titulo   String
+  /// Linha fina: uma frase dizendo do que o artigo trata.
+  resumo   String?
+  /// Markdown, no mesmo formato do editor de artigos de estudo.
+  conteudo String  @default("")
+  /// "escrito" | "texto" | "youtube"
+  origem   String  @default("escrito")
+  /// O texto colado ou a transcrição do vídeo, como vieram — para refazer.
+  original String?
+  /// Endereço do vídeo, quando veio do YouTube.
+  fonteUrl String?
+  /// Canal do vídeo.
+  autor    String?
+  /// Duração do vídeo, em segundos.
+  duracao  Int?
+  /// Idioma em que o texto veio, quando a IA traduziu: "en", "es"…
+  idiomaOriginal String?
+
+  /// "gerando" | "pronto" | "erro"
+  estado String  @default("pronto")
+  erro   String?
+
+  /// Até onde leu, de 0 a 1.
+  progresso Float     @default(0)
+  lidoEm    DateTime?
+  abertoEm  DateTime?
+  favorito  Boolean   @default(false)
+  /// Nota de 1 a 10 que a pessoa dá ao artigo.
+  nota      Int?
+  /// Posição na grade, a ordem que a pessoa monta arrastando. Menor vem
+  /// primeiro; artigo novo entra no topo.
+  ordem     Float     @default(0)
+
+  /// Sessão do Claude Code da conversa sobre este artigo, como a do livro.
+  parceiroSessao String?
+  mensagens      MensagemArtigo[]
+
+  categoriaId String?
+  categoria   CategoriaArtigo? @relation(fields: [categoriaId], references: [id], onDelete: SetNull)
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([categoriaId])
+  @@index([criadoEm])
+}
+
+/// Conversa com o parceiro sobre um artigo da aba Artigos.
+model MensagemArtigo {
+  id       String @id @default(cuid())
+  artigoId String
+  /// "voce" | "parceiro"
+  papel    String
+  texto    String
+  /// O trecho selecionado, ou a seção em que a pessoa estava.
+  contexto  String?
+  createdAt DateTime @default(now())
+
+  artigo ArtigoAvulso @relation(fields: [artigoId], references: [id], onDelete: Cascade)
+
+  @@index([artigoId, createdAt])
+}
+
+/// Categoria dos artigos soltos. Separada da dos livros: o que se lê num
+/// artigo nem sempre casa com a estante.
+model CategoriaArtigo {
+  id       String   @id @default(cuid())
+  nome     String   @unique
+  ordem    Float    @default(0)
+  criadaEm DateTime @default(now())
+
+  artigos ArtigoAvulso[]
+}
+
+/// Texto de uma página de PDF reconhecido por OCR. Existe para PDF escaneado
+/// ou com a fonte embaralhada — texto que o pdf.js extrai como lixo. Com ele
+/// dá para selecionar, grifar, buscar e estudar a página.
+model PaginaOcr {
+  bookId String
+  pagina Int
+  texto  String
+  /// Linhas em JSON, em frações da página (0–1):
+  /// `[[x, y, largura, altura, [[x, largura, "palavra"], …]], …]`.
+  linhas   String
+  criadaEm DateTime @default(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@id([bookId, pagina])
+}
+
+/// Flashcard de estudo de um livro, revisado como no Anki: o agendamento é o
+/// FSRS-6 (o mesmo do Anki desde a 25.07), pela biblioteca oficial ts-fsrs.
+/// Os campos do agendamento espelham o `Card` dela.
+model Flashcard {
+  id     String  @id @default(cuid())
+  bookId String
+  /// "basica" (pergunta e resposta) | "lacuna" (frase com um trecho entre
+  /// {{ }} que some na revisão)
+  tipo   String  @default("basica")
+  frente String
+  verso  String  @default("")
+  /// Explicação curta, mostrada depois da resposta.
+  extra  String?
+  pagina Int?
+  /// De onde veio: "Capítulo 2: …", "Páginas 12–30", "Escrito por você".
+  fonte  String?
+  /// Ordem em que os novos entram na revisão (a do livro).
+  ordem  Float   @default(0)
+  suspenso Boolean @default(false)
+
+  due           DateTime  @default(now())
+  stability     Float     @default(0)
+  difficulty    Float     @default(0)
+  elapsedDays   Int       @default(0)
+  scheduledDays Int       @default(0)
+  learningSteps Int       @default(0)
+  reps          Int       @default(0)
+  lapses        Int       @default(0)
+  /// 0 novo · 1 aprendendo · 2 revisão · 3 reaprendendo
+  state         Int       @default(0)
+  lastReview    DateTime?
+
+  criadoEm DateTime @default(now())
+
+  book     Book               @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  revisoes RevisaoFlashcard[]
+
+  @@index([bookId, due])
+}
+
+/// Cada resposta dada a um flashcard, como o `ReviewLog` do FSRS: guarda o
+/// estado de antes, para desfazer e para um dia ajustar os parâmetros ao
+/// jeito de lembrar da pessoa.
+model RevisaoFlashcard {
+  id     String @id @default(cuid())
+  cardId String
+  bookId String
+  /// 1 errei · 2 difícil · 3 bom · 4 fácil
+  nota   Int
+  state           Int
+  due             DateTime
+  stability       Float
+  difficulty      Float
+  elapsedDays     Int
+  lastElapsedDays Int
+  scheduledDays   Int
+  learningSteps   Int
+  revisadoEm      DateTime
+  /// Quanto levou para responder.
+  duracaoMs       Int?
+
+  card Flashcard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([bookId, revisadoEm])
+  @@index([cardId, revisadoEm])
+}
+
+/// Um PDF da aba Traduzir: o original em inglês e o PDF em português que a IA
+/// monta a partir dele. Os arquivos ficam em storage/traducoes/<id>/.
+model Traducao {
+  id     String  @id @default(cuid())
+  /// Nome do arquivo enviado, sem o ".pdf".
+  nome   String
+  /// Título do texto já traduzido, quando fica pronto.
+  titulo String?
+  /// Tamanho do original, em bytes.
+  tamanho Int    @default(0)
+  /// Páginas do original; zero até o trabalhador abrir o PDF.
+  paginas Int    @default(0)
+  /// Páginas do original já traduzidas.
+  feitas  Int    @default(0)
+
+  /// "traduzindo" | "pronto" | "erro"
+  estado String  @default("traduzindo")
+  erro   String?
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Palavra consultada no dicionário durante a leitura — o Vocabulário do
+/// Kindle: fica com a frase em que apareceu, para rever e virar flashcard.
+model Vocabulo {
+  id        String  @id @default(cuid())
+  bookId    String
+  /// Em minúsculas, como foi buscada.
+  palavra   String
+  /// A frase do livro em que ela estava.
+  frase     String?
+  /// Onde: CFI no EPUB, número da página no PDF.
+  location  String?
+  /// O primeiro sentido do dicionário — o verso do cartão.
+  definicao String?
+  /// O flashcard feito dela, se já virou um.
+  cartaoId  String?
+  criadoEm  DateTime @default(now())
+
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([bookId, palavra])
+  @@index([bookId, criadoEm])
+}
+
+/// O professor do livro: a conversa da área de estudo. Ensina um passo por
+/// vez e pede que a pessoa explique com as próprias palavras, corrigindo a
+/// explicação. Um por livro.
+model Professor {
+  id       String  @id @default(cuid())
+  bookId   String  @unique
+  /// O jeito de ensinar este livro — que tipo de livro é, o que é aprendê-lo,
+  /// como conduzir —, escrito por um pedido à parte na primeira conversa. Vai
+  /// nas instruções do professor.
+  guia     String?
+  /// Parte que a pessoa está estudando: índice em `partesDoLivro` (capítulo
+  /// do sumário ou, sem sumário, bloco de páginas).
+  capitulo Int?
+  /// Capítulos cujo texto já foi para a sessão, em JSON (`[0, 3]`): o texto
+  /// vai uma vez só; depois a sessão lembra.
+  enviados String  @default("[]")
+  /// Sessão do Claude Code, para a conversa continuar.
+  sessao   String?
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  book      Book                @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  mensagens MensagemProfessor[]
+}
+
+model MensagemProfessor {
+  id          String   @id @default(cuid())
+  professorId String
+  /// "voce" | "professor" | "sistema" (aviso na conversa: "Agora: capítulo 3")
+  papel       String
+  texto       String
+  criadaEm    DateTime @default(now())
+
+  professor Professor @relation(fields: [professorId], references: [id], onDelete: Cascade)
+
+  @@index([professorId, criadaEm])
+}

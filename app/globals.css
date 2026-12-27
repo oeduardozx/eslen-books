@@ -1,0 +1,1778 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =====================================================================
+   Eslen Books — o caderno
+
+   A biblioteca é um caderno de leitura. Duas vozes, com uma regra fixa:
+
+   - Letra de forma (Plus Jakarta Sans) é o app falando: títulos, dados,
+     botões, tudo que precisa ser lido com precisão.
+   - Letra à mão (Caveat) é você falando: anotação, "parei aqui", rótulo
+     de caderno. Nunca carrega número que precise ser exato sozinho.
+
+   O papel tem pauta azul e margem vermelha; a tinta é caneta azul. O azul é
+   o único acento e significa sempre a mesma coisa: ação, progresso, foco.
+   Todos os pares de cor foram medidos contra WCAG 2.2 AA.
+   ===================================================================== */
+
+/* O leitor tem tema próprio (claro, sépia, escuro): as fichas e menus de
+   dentro dele usam as cores do tema dele, não as do app — por isso o claro
+   e o sépia redeclaram aqui as cores claras, e o escuro (mais abaixo) as
+   escuras. */
+:root,
+.leitor-claro,
+.leitor-sepia {
+  --forma: var(--font-forma), -apple-system, BlinkMacSystemFont, sans-serif;
+  --mao: var(--font-mao), "Segoe Print", cursive;
+  /* O leitor ainda usa estes nomes. */
+  --sans: var(--forma);
+  --serifa: var(--forma);
+
+  /* Canetas de grifo — dentro do livro. */
+  --caneta-amarelo: #ffe27a;
+  --caneta-verde: #b8d99b;
+  --caneta-azul: #a8cfe8;
+  --caneta-rosa: #f0b8c8;
+  --caneta-nota: #2d5bd1; /* nota sem grifo: só o traço azul */
+
+  --papel: #fbfbf8; /* a folha */
+  --papel-cartao: #ffffff; /* menu, ficha, painel */
+  --areia: #ffffff; /* barra do topo */
+  --fio-areia: #e3e7ef;
+  --barra: #f1f3f8; /* fundo de hover */
+  --pauta: #e6ebf4; /* linha do caderno, decorativa */
+  --margem: #f0b4b4; /* margem vermelha, decorativa */
+  --margem-tinta: #c2413a; /* vermelho que precisa ser lido: 4,93:1 */
+  --furo: #e4e7ee; /* furo de fichário */
+  --furo-borda: #cdd2dc;
+  --post-it: #dfe9ff; /* azul 4,88:1 e tinta-2 5,02:1 em cima dele */
+
+  --tinta: #1f2430; /* 14,97:1 sobre o papel */
+  --tinta-2: #5b6272; /* 5,90:1 sobre o papel */
+  --tinta-3: #9aa0ad; /* só desabilitado — abaixo de 4,5:1 */
+  --fio: #e3e7ef; /* fio decorativo, isento de contraste */
+  --fio-forte: #8d94a3; /* contorno de controle, 3,04:1 */
+
+  --acento: #2d5bd1; /* caneta azul, 5,74:1; branco em cima 5,95:1 */
+  --mao-tinta: #2d5bd1; /* a letra à mão; clareia no escuro */
+  --acento-forte: #1f45a8;
+  --acento-fundo: #e8eefc;
+  --verde: #287042; /* "lido!", 5,81:1 no papel e 4,94:1 no post-it */
+  --perigo: #c2413a;
+  --perigo-fundo: #fbeceb;
+
+  --grifo: #ffe27a;
+  --grifo-forte: #f3cd4a;
+  --grifo-foco: #8b6f00;
+
+  /* Tokens do shadcn, alimentados pelos de cima. */
+  --radius: 10px;
+
+  --background: var(--papel);
+  --foreground: var(--tinta);
+  --card: var(--papel-cartao);
+  --card-foreground: var(--tinta);
+  --popover: var(--papel-cartao);
+  --popover-foreground: var(--tinta);
+  --primary: var(--acento);
+  --primary-foreground: #ffffff;
+  --secondary: var(--barra);
+  --secondary-foreground: var(--tinta);
+  --muted: var(--barra);
+  --muted-foreground: var(--tinta-2);
+  --accent: var(--barra);
+  --accent-foreground: var(--tinta);
+  --destructive: var(--perigo);
+  --border: var(--fio);
+  --input: var(--fio-forte);
+  --ring: var(--acento);
+  --chart-1: var(--acento);
+  --chart-2: #6f8fe0;
+  --chart-3: #a9bdef;
+  --chart-4: var(--verde);
+  --chart-5: #d4ddf6;
+  --sidebar: var(--papel-cartao);
+  --sidebar-foreground: var(--tinta);
+  --sidebar-primary: var(--acento);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--barra);
+  --sidebar-accent-foreground: var(--tinta);
+  --sidebar-border: var(--fio);
+  --sidebar-ring: var(--acento);
+}
+
+/* =====================================================================
+   O caderno à noite
+
+   Mesma folha, apagada a luz: papel grafite, pauta quase sumida, margem
+   vermelha baixa, tinta clara. O azul da caneta fica um pouco mais claro
+   para ler no escuro e ainda segurar texto branco em cima (botões).
+   Liga sozinho com o tema escuro do sistema; o botão da lua no topo fixa.
+   ===================================================================== */
+
+.dark,
+.leitor-escuro {
+  color-scheme: dark;
+  /* A caneta à mão: o azul de botão não passa de 4:1 no grafite; a
+     anotação clareia (8:1). */
+  --mao-tinta: #8fb0ff;
+
+  --papel: #15171c;
+  --papel-cartao: #1c1f26;
+  --areia: #191c22;
+  --fio-areia: #2a2e37;
+  --barra: #252933;
+  --pauta: #1e2229;
+  --margem: #6b3636;
+  --margem-tinta: #ff8f87;
+  --furo: #0d0f12;
+  --furo-borda: #2c3039;
+  --post-it: #22304d;
+
+  /* Marca-texto no escuro: a tinta da caneta escurece e a letra continua clara
+     (como os grifos do Kindle no modo escuro). */
+  --caneta-amarelo: #6a5916;
+  --caneta-verde: #2e5134;
+  --caneta-azul: #23445b;
+  --caneta-rosa: #5b2f40;
+
+  --tinta: #e6e8ee;
+  --tinta-2: #a3a9b6;
+  --tinta-3: #6a7180;
+  --fio: #2b2f38;
+  --fio-forte: #5f6676;
+
+  --acento: #4f74e3;
+  --acento-forte: #7d9bf2;
+  --acento-fundo: #1f2a45;
+  --verde: #74c991;
+  --perigo: #ff8f87;
+  --perigo-fundo: #3a2022;
+
+  --grifo: #5f5016;
+  /* No escuro, o grifo do título da seção é de caneta azul: o amarelo
+     apagado ficava encardido no grafite. */
+  --grifo-titulo: #2f4c94;
+  --grifo-forte: #f0c94a;
+  --grifo-foco: #f3cd4a;
+
+  --background: var(--papel);
+  --foreground: var(--tinta);
+  --card: var(--papel-cartao);
+  --card-foreground: var(--tinta);
+  --popover: var(--papel-cartao);
+  --popover-foreground: var(--tinta);
+  --primary: var(--acento);
+  --primary-foreground: #ffffff;
+  --secondary: var(--barra);
+  --secondary-foreground: var(--tinta);
+  --muted: var(--barra);
+  --muted-foreground: var(--tinta-2);
+  --accent: var(--barra);
+  --accent-foreground: var(--tinta);
+  --destructive: var(--perigo);
+  --border: var(--fio);
+  --input: var(--fio-forte);
+  --ring: var(--acento);
+  --chart-1: var(--acento);
+  --chart-2: #3f5fb8;
+  --chart-3: #2c3f73;
+  --chart-4: var(--verde);
+  --chart-5: #232d47;
+  --sidebar: var(--papel-cartao);
+  --sidebar-foreground: var(--tinta);
+  --sidebar-primary: var(--acento);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--barra);
+  --sidebar-accent-foreground: var(--tinta);
+  --sidebar-border: var(--fio);
+  --sidebar-ring: var(--acento);
+}
+
+
+/* O traço ondulado de caneta, mais apagado. */
+.dark .onda-baixo,
+.dark .onda-cima {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6'%3E%3Cpath d='M0 3 Q6 0 12 3 T24 3' fill='none' stroke='%23464c59' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+
+/* Artigos no escuro: o marca-texto amarelo vira caneta azul — na frase
+   grifada do cartão, no grifo padrão do texto (os de cor escolhida ficam) e
+   nas citações. */
+.dark .grifo-recorte,
+.dark .editor-artigo mark:not([data-cor]) {
+  background: var(--grifo-titulo);
+}
+.dark .editor-artigo blockquote,
+.dark .texto-estudo blockquote {
+  border-left-color: var(--acento);
+  background: color-mix(in srgb, var(--grifo-titulo) 35%, transparent);
+}
+
+/* Destaques dos artigos: a cor do rótulo clareia para ler no escuro. */
+.dark .destaque[data-tipo],
+.dark .item-menu[data-tipo] {
+  --cor-destaque-texto: color-mix(in srgb, var(--cor-destaque) 55%, white);
+}
+
+@theme inline {
+  --font-sans: var(--forma);
+  --font-serif: var(--forma);
+  --font-mao: var(--mao);
+
+  --color-papel: var(--papel);
+  --color-papel-cartao: var(--papel-cartao);
+  --color-barra: var(--barra);
+  --color-areia: var(--areia);
+  --color-fio-areia: var(--fio-areia);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-tinta-3: var(--tinta-3);
+  --color-fio: var(--fio);
+  --color-fio-forte: var(--fio-forte);
+  --color-grifo: var(--grifo);
+  --color-grifo-forte: var(--grifo-forte);
+  --color-grifo-foco: var(--grifo-foco);
+  --color-acento: var(--acento);
+  --color-acento-forte: var(--acento-forte);
+  --color-acento-fundo: var(--acento-fundo);
+  --color-verde: var(--verde);
+  --color-margem-tinta: var(--margem-tinta);
+  --color-post-it: var(--post-it);
+  --color-perigo: var(--perigo);
+  --color-perigo-fundo: var(--perigo-fundo);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  /* Espaço da barra de rolagem sempre reservado. No Windows a barra ocupa
+     ~17px: sem isto, ir do painel (que rola) para a biblioteca (que cabe na
+     tela) alargava a página e a grade inteira pulava de lado. O leitor
+     ocupa a tela toda e rola por dentro, então lá a reserva sai. */
+  html {
+    scrollbar-gutter: stable;
+  }
+  html:has(.leitor) {
+    scrollbar-gutter: auto;
+  }
+
+  /* A folha pautada: uma linha azul-clara a cada 28px, rolando junto com
+     o conteúdo, como papel de verdade. */
+  body {
+    min-height: 100dvh;
+    background-color: var(--papel);
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0 27px,
+      var(--pauta) 27px 28px
+    );
+    color: var(--tinta);
+    font-family: var(--forma);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--acento-fundo);
+    color: var(--tinta);
+  }
+}
+
+/* =====================================================================
+   Tipografia
+   ===================================================================== */
+
+@layer components {
+  /* A marca e o título de página usam a mesma classe e o mesmo corpo. */
+  .t-pagina {
+    font-family: var(--forma);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .t-livro {
+    font-family: var(--forma);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .t-corpo {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.6;
+  }
+  .t-meta {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A letra à mão. Corpo mínimo de 18px: abaixo disso a Caveat embola e
+     vira rabisco. Leve inclinação, como anotação feita às pressas. */
+  .t-mao {
+    display: inline-block;
+    font-family: var(--mao);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--mao-tinta, var(--acento));
+    transform: rotate(-1.2deg);
+  }
+}
+
+/* =====================================================================
+   Os detalhes de caderno
+   ===================================================================== */
+
+@layer components {
+  /* Margem vermelha do caderno, à esquerda do conteúdo, com os furos de
+     fichário dentro dela — um a cada 240px, como folha arrancada. Vai no
+     elemento e não no body porque tem de acompanhar a coluna, não a janela.
+     O furo é um degradê radial: miolo cinza e um anel mais escuro, que é o
+     que dá a leitura de buraco e não de bolinha. */
+  .margem {
+    background-image:
+      radial-gradient(
+        circle at 9px 64px,
+        var(--furo) 0 5px,
+        var(--furo-borda) 5px 6px,
+        transparent 6.5px
+      ),
+      linear-gradient(
+        90deg,
+        transparent 18px,
+        var(--margem) 18px,
+        var(--margem) 19px,
+        transparent 19px
+      );
+    background-size:
+      18px 240px,
+      auto;
+    background-repeat: repeat-y, no-repeat;
+  }
+
+  /* Passada de marca-texto no filtro ativo. Raios desiguais para ler como
+     traço de caneta, não como etiqueta. */
+  .marca-texto {
+    margin: -1px -6px;
+    padding: 1px 6px;
+    background: color-mix(in srgb, var(--acento) 18%, transparent);
+    border-radius: 3px 8px 4px 9px / 7px 3px 8px 4px;
+  }
+
+  /* Título de seção da biblioteca: tinta escura com uma passada de
+     marca-texto amarelo só na metade de baixo, como se grifa à mão. */
+  .titulo-grifado {
+    color: var(--tinta);
+    padding: 0 4px;
+    background: linear-gradient(
+      transparent 55%,
+      var(--grifo-titulo, var(--grifo)) 55%,
+      var(--grifo-titulo, var(--grifo)) 90%,
+      transparent 90%
+    );
+  }
+
+  /* O painel do livro como ficha de fichário: linha vermelha no topo e
+     pauta azul embaixo. `local` faz as linhas rolarem junto com o conteúdo
+     do painel, que tem rolagem própria. */
+  .ficha {
+    background-color: var(--papel-cartao);
+    background-image:
+      linear-gradient(
+        180deg,
+        transparent 46px,
+        var(--margem) 46px,
+        var(--margem) 47.5px,
+        transparent 47.5px
+      ),
+      repeating-linear-gradient(
+        180deg,
+        transparent 0 27px,
+        var(--pauta) 27px 28px
+      );
+    background-position:
+      0 0,
+      0 60px;
+    background-repeat: no-repeat, repeat;
+    background-attachment: local;
+  }
+
+  /* Post-it colado: um quadrado de papel levemente torto, com a sombra
+     caindo embaixo como papel que descola da página. */
+  .post-it {
+    padding: 12px 12px 14px;
+    background: var(--post-it);
+    transform: rotate(1.8deg);
+    box-shadow:
+      0 8px 12px -8px rgba(31, 36, 48, 0.4),
+      0 1px 1px rgba(31, 36, 48, 0.08);
+  }
+
+  /* Divisor à mão: traço ondulado de caneta no lugar do fio reto. */
+  .onda-baixo,
+  .onda-cima {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6'%3E%3Cpath d='M0 3 Q6 0 12 3 T24 3' fill='none' stroke='%23aab0bd' stroke-width='1.3'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 24px 6px;
+  }
+  .onda-baixo {
+    background-position: left bottom;
+  }
+  .onda-cima {
+    background-position: left top;
+  }
+
+  /* Dia lido no calendário: circulado de caneta, torto como feito à mão.
+     Tamanho fixo e centrado, para não virar elipse em célula larga. */
+  .circulo-mao {
+    position: relative;
+    isolation: isolate;
+  }
+  .circulo-mao::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    width: 28px;
+    height: 24px;
+    border: 1.6px solid var(--acento);
+    border-radius: 50% 44% 56% 47% / 52% 49% 47% 55%;
+    transform: translate(-50%, -50%) rotate(-9deg);
+  }
+  .circulo-mao.cheio::before {
+    background: var(--acento);
+  }
+  /* Texto dos artigos e do mapa em tópicos: Markdown com cara de caderno —
+     citação do livro vira passada de marca-texto. */
+  .texto-estudo {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--tinta);
+  }
+  .texto-estudo h1 {
+    margin: 1.2em 0 0.4em;
+    font-size: 22px;
+    font-weight: 800;
+  }
+  .texto-estudo h2 {
+    margin: 1.4em 0 0.4em;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .texto-estudo h3 {
+    margin: 1.2em 0 0.3em;
+    font-size: 15.5px;
+    font-weight: 700;
+  }
+  .texto-estudo p {
+    margin: 0 0 0.8em;
+  }
+  .texto-estudo ul,
+  .texto-estudo ol {
+    margin: 0 0 0.9em;
+    padding-left: 1.4em;
+  }
+  .texto-estudo ul {
+    list-style: disc;
+  }
+  .texto-estudo ol {
+    list-style: decimal;
+  }
+  .texto-estudo li {
+    margin: 0.2em 0;
+  }
+  .texto-estudo li > ul,
+  .texto-estudo li > ol {
+    margin: 0.2em 0;
+  }
+  .texto-estudo blockquote {
+    margin: 0.9em 0;
+    padding: 0.4em 0.8em;
+    border-left: 3px solid var(--grifo-forte);
+    background: color-mix(in srgb, var(--grifo) 38%, transparent);
+    border-radius: 0 8px 8px 0;
+  }
+  .texto-estudo blockquote p:last-child {
+    margin-bottom: 0;
+  }
+  .texto-estudo strong {
+    font-weight: 700;
+  }
+  .texto-estudo code {
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: var(--barra);
+  }
+
+  /* Mapa mental (markmap): a letra de forma do caderno, tinta do texto. */
+  .mapa-mental {
+    --markmap-font: 500 14px/20px var(--forma);
+    --markmap-text-color: var(--tinta);
+    --markmap-circle-open-bg: var(--papel-cartao);
+    --markmap-a-color: var(--acento);
+    --markmap-highlight-bg: var(--acento-fundo);
+  }
+  .mapa-mental strong {
+    font-weight: 700;
+  }
+
+  /* Cartão de artigo: ficha solta. Ao passar o mouse só a borda escurece —
+     nada de subir: o movimento a cada cartão incomodava. */
+  .cartao-artigo {
+    padding: 18px 20px;
+    border: 1px solid var(--fio);
+    border-radius: 12px;
+    background: var(--papel-cartao);
+    transition: border-color 0.15s;
+  }
+  .cartao-artigo:hover {
+    border-color: var(--fio-forte);
+  }
+
+  /* ------------------------------------------------------------------
+     Editor de artigo: a folha do caderno com margem vermelha e furos de
+     fichário; o nível de cada título anotado na margem, como quem numera
+     a matéria no canto da folha.
+     ------------------------------------------------------------------ */
+  .folha-artigo {
+    position: relative;
+    min-height: calc(100% - 6rem);
+    padding: 26px 64px 40px 104px;
+    background-color: var(--papel-cartao);
+    background-image: radial-gradient(
+      circle at 32px 90px,
+      var(--furo) 0 6px,
+      var(--furo-borda) 6px 7px,
+      transparent 7.5px
+    );
+    background-size: 64px 260px;
+    background-repeat: repeat-y;
+    border: 1px solid var(--fio);
+    border-radius: 3px;
+    box-shadow:
+      0 1px 2px rgba(31, 36, 48, 0.04),
+      0 22px 44px -32px rgba(31, 36, 48, 0.3);
+  }
+  .folha-artigo::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 76px;
+    width: 1.5px;
+    background: var(--margem);
+  }
+
+  .barra-formato {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1px;
+    padding: 4px 6px;
+    border: 1px solid var(--fio);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--papel-cartao) 92%, transparent);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 10px 24px -18px rgba(31, 36, 48, 0.45);
+  }
+  .botao-formato {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 8px;
+    color: var(--tinta-2);
+    transition: background-color 0.12s, color 0.12s;
+  }
+  .botao-formato:hover {
+    background: var(--barra);
+    color: var(--tinta);
+  }
+  .botao-formato[aria-pressed="true"],
+  .botao-formato[aria-expanded="true"] {
+    background: var(--acento-fundo);
+    color: var(--acento-forte);
+  }
+  .botao-formato:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .botao-formato:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  .menu-flutuante {
+    padding: 4px;
+    border: 1px solid var(--fio);
+    border-radius: 12px;
+    background: var(--papel-cartao);
+    box-shadow:
+      0 16px 32px -16px rgba(31, 36, 48, 0.4),
+      0 2px 6px -2px rgba(31, 36, 48, 0.08);
+  }
+  .item-menu {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--tinta);
+    text-align: left;
+  }
+  .item-menu:hover,
+  .item-menu[aria-selected="true"] {
+    background: var(--barra);
+  }
+  .menu-selecao {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    padding: 3px;
+    border: 1px solid var(--fio);
+    border-radius: 12px;
+    background: var(--papel-cartao);
+    box-shadow: 0 14px 30px -14px rgba(31, 36, 48, 0.45);
+  }
+  .tecla {
+    display: inline-block;
+    padding: 3px 5px;
+    border: 1px solid var(--fio);
+    border-radius: 5px;
+    background: var(--papel);
+    font: 600 10.5px/1 var(--forma);
+    color: var(--tinta-2);
+    white-space: nowrap;
+  }
+
+  .editor-artigo .ProseMirror {
+    min-height: 45vh;
+    padding-bottom: 30vh;
+    outline: none;
+    font-size: 16px;
+    line-height: 1.75;
+    color: var(--tinta);
+    overflow-wrap: break-word;
+  }
+  .editor-artigo[data-modo="ler"] .ProseMirror {
+    padding-bottom: 8vh;
+  }
+  .editor-artigo .ProseMirror > * + * {
+    margin-top: 0.7em;
+  }
+  .editor-artigo :is(h1, h2, h3, h4) {
+    position: relative;
+    scroll-margin-top: 80px;
+    color: var(--tinta);
+  }
+  .editor-artigo h1 {
+    margin-top: 1.5em;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .editor-artigo h2 {
+    margin-top: 1.5em;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .editor-artigo h3 {
+    margin-top: 1.3em;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .editor-artigo h4 {
+    margin-top: 1.2em;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--tinta-2);
+  }
+  .editor-artigo .ProseMirror > :is(h1, h2, h3, h4):first-child {
+    margin-top: 0;
+  }
+  /* O nível do título, escrito na margem vermelha. */
+  .editor-artigo :is(h1, h2, h3, h4)::after {
+    position: absolute;
+    top: 0.5em;
+    right: calc(100% + 38px);
+    font: 700 11px/1 var(--forma);
+    color: var(--margem-tinta);
+    opacity: 0.8;
+  }
+  .editor-artigo h1::after {
+    content: "H1";
+  }
+  .editor-artigo h2::after {
+    content: "H2";
+  }
+  .editor-artigo h3::after {
+    content: "H3";
+  }
+  .editor-artigo h4::after {
+    content: "H4";
+  }
+  .editor-artigo[data-modo="ler"] :is(h1, h2, h3, h4)::after {
+    content: none;
+  }
+
+  .editor-artigo strong {
+    font-weight: 700;
+  }
+  .editor-artigo a {
+    color: var(--acento);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .editor-artigo .link-interno {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--acento-fundo);
+    color: var(--acento-forte);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .editor-artigo .link-interno:hover {
+    background: color-mix(in srgb, var(--acento) 22%, transparent);
+  }
+  .editor-artigo .link-quebrado {
+    background: transparent;
+    color: var(--tinta-2);
+    border-bottom: 1.5px dashed var(--fio-forte);
+    border-radius: 0;
+  }
+  .editor-artigo .ProseMirror-selectednode {
+    outline: 2px solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  .editor-artigo mark {
+    padding: 0 2px;
+    margin: 0 -1px;
+    border-radius: 3px 7px 3px 8px / 7px 3px 8px 3px;
+    background: var(--caneta-amarelo);
+    color: inherit;
+  }
+  .editor-artigo mark[data-cor="verde"] {
+    background: var(--caneta-verde);
+  }
+  .editor-artigo mark[data-cor="azul"] {
+    background: var(--caneta-azul);
+  }
+  .editor-artigo mark[data-cor="rosa"] {
+    background: var(--caneta-rosa);
+  }
+
+  .editor-artigo ul,
+  .editor-artigo ol {
+    padding-left: 1.5em;
+  }
+  .editor-artigo ul {
+    list-style: disc;
+  }
+  .editor-artigo ul ul {
+    list-style: circle;
+  }
+  .editor-artigo ol {
+    list-style: decimal;
+  }
+  .editor-artigo li {
+    margin: 0.2em 0;
+  }
+  .editor-artigo li::marker {
+    color: var(--acento);
+    font-weight: 700;
+  }
+  .editor-artigo li > p + * {
+    margin-top: 0.2em;
+  }
+
+  .editor-artigo ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 0.1em;
+  }
+  .editor-artigo ul[data-type="taskList"] > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6em;
+  }
+  .editor-artigo ul[data-type="taskList"] > li > label {
+    flex-shrink: 0;
+    margin-top: 0.3em;
+    user-select: none;
+  }
+  .editor-artigo ul[data-type="taskList"] > li > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .editor-artigo ul[data-type="taskList"] > li input[type="checkbox"] {
+    appearance: none;
+    display: block;
+    width: 17px;
+    height: 17px;
+    border: 1.6px solid var(--fio-forte);
+    border-radius: 4px 6px 4px 7px;
+    background: var(--papel-cartao);
+    cursor: pointer;
+  }
+  .editor-artigo ul[data-type="taskList"] > li input[type="checkbox"]:checked {
+    border-color: var(--acento);
+    background: var(--acento)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 13px no-repeat;
+  }
+  .editor-artigo li[data-checked="true"] > div {
+    color: var(--tinta-2);
+    text-decoration: line-through;
+    text-decoration-color: var(--fio-forte);
+  }
+
+  .editor-artigo blockquote {
+    padding: 0.5em 0.9em;
+    border-left: 3px solid var(--grifo-forte);
+    border-radius: 0 8px 8px 0;
+    background: color-mix(in srgb, var(--grifo) 32%, transparent);
+  }
+  .editor-artigo blockquote > * + * {
+    margin-top: 0.4em;
+  }
+
+  .editor-artigo code {
+    padding: 0.12em 0.4em;
+    border-radius: 5px;
+    background: var(--barra);
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.88em;
+  }
+  .editor-artigo pre {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #1f2430;
+    color: #e6e9f0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+  }
+  .editor-artigo pre code {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .editor-artigo hr {
+    height: 6px;
+    margin: 1.8em 0;
+    border: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6'%3E%3Cpath d='M0 3 Q6 0 12 3 T24 3' fill='none' stroke='%23aab0bd' stroke-width='1.3'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 24px 6px;
+  }
+  .editor-artigo hr.ProseMirror-selectednode {
+    outline-offset: 4px;
+  }
+
+  .editor-artigo .tableWrapper {
+    overflow-x: auto;
+  }
+  .editor-artigo table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  .editor-artigo :is(th, td) {
+    position: relative;
+    min-width: 4em;
+    padding: 6px 10px;
+    border: 1px solid var(--fio);
+    vertical-align: top;
+  }
+  .editor-artigo th {
+    background: var(--barra);
+    font-weight: 700;
+    text-align: left;
+  }
+  .editor-artigo .selectedCell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--acento) 12%, transparent);
+    pointer-events: none;
+  }
+
+  .editor-artigo .is-empty::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: var(--tinta-3);
+    pointer-events: none;
+  }
+  .editor-artigo[data-modo="ler"] .is-empty::before {
+    content: none;
+  }
+
+  /* Destaques (callouts): faixa na cor do tipo. A cor do texto do rótulo
+     é mais escura que a da faixa, para passar de 4,5:1 sobre o fundo. */
+  .destaque[data-tipo="nota"],
+  .item-menu[data-tipo="nota"] {
+    --cor-destaque: #2d5bd1;
+    --cor-destaque-texto: #1f45a8;
+  }
+  .destaque[data-tipo="definicao"],
+  .item-menu[data-tipo="definicao"] {
+    --cor-destaque: #6b4fbf;
+    --cor-destaque-texto: #5a3fa8;
+  }
+  .destaque[data-tipo="dica"],
+  .item-menu[data-tipo="dica"] {
+    --cor-destaque: #2f8a4f;
+    --cor-destaque-texto: #226338;
+  }
+  .destaque[data-tipo="importante"],
+  .item-menu[data-tipo="importante"] {
+    --cor-destaque: #c2413a;
+    --cor-destaque-texto: #a3322c;
+  }
+  .destaque[data-tipo="atencao"],
+  .item-menu[data-tipo="atencao"] {
+    --cor-destaque: #d99a1e;
+    --cor-destaque-texto: #7d5600;
+  }
+  .destaque[data-tipo="exemplo"],
+  .item-menu[data-tipo="exemplo"] {
+    --cor-destaque: #0f7c8a;
+    --cor-destaque-texto: #0b6470;
+  }
+  .destaque[data-tipo="pergunta"],
+  .item-menu[data-tipo="pergunta"] {
+    --cor-destaque: #b0417a;
+    --cor-destaque-texto: #963365;
+  }
+  .destaque[data-tipo="resumo"],
+  .item-menu[data-tipo="resumo"] {
+    --cor-destaque: #5b6272;
+    --cor-destaque-texto: #3d4352;
+  }
+  .item-menu[data-tipo] .destaque-icone {
+    color: var(--cor-destaque-texto);
+  }
+  .destaque {
+    padding: 10px 16px 12px;
+    border-left: 3px solid var(--cor-destaque);
+    border-radius: 4px 12px 12px 4px;
+    background: color-mix(in srgb, var(--cor-destaque) 9%, var(--papel-cartao));
+  }
+  .destaque-cabeca {
+    position: relative;
+    margin-bottom: 2px;
+  }
+  .destaque-tipo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: -6px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cor-destaque-texto);
+  }
+  .destaque-tipo:not(:disabled):hover {
+    background: color-mix(in srgb, var(--cor-destaque) 15%, transparent);
+  }
+  .destaque-tipo:disabled {
+    cursor: default;
+  }
+  .destaque-corpo > * + * {
+    margin-top: 0.5em;
+  }
+
+  .circulo-mao.longo::before {
+    background: var(--acento-fundo);
+  }
+  .circulo-mao.pontilhado::before {
+    border-style: dashed;
+    border-color: var(--fio-forte);
+  }
+
+  /* Prateleiras da estante da meta: uma tábua a cada fileira de 66px, então
+     a estante cresce em andares quando os livros não cabem numa só. */
+  .estante {
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0 63px,
+      var(--fio-forte) 63px 66px
+    );
+  }
+
+  /* Contorno a lápis no escolhido: um traço fino colado no item e um
+     segundo, mais claro e meio fora de registro, como lápis passado duas
+     vezes. Substituiu a caneta grossa e torta em volta (opção 4 de 4). O
+     canto acompanha o do item: `--raio` é o raio dele (capa 6px, cartão
+     de artigo 12px). */
+  .contorno-mao {
+    --raio: 6px;
+    position: relative;
+  }
+  .contorno-mao::before,
+  .contorno-mao::after {
+    content: "";
+    position: absolute;
+    border: solid var(--acento);
+    pointer-events: none;
+  }
+  .contorno-mao::before {
+    inset: -5px;
+    border-width: 1.5px;
+    border-radius: calc(var(--raio) + 5px);
+    opacity: 0.9;
+  }
+  .contorno-mao::after {
+    inset: -4px -6px -6px -4px;
+    border-width: 1px;
+    border-radius: calc(var(--raio) + 6px);
+    opacity: 0.35;
+  }
+
+  /* Pedaço de fita adesiva prendendo a capa. Pontas serrilhadas pelo
+     clip-path, listras pela sobreposição de dois tons do azul. */
+  .fita {
+    position: absolute;
+    z-index: 2;
+    top: -10px;
+    left: 50%;
+    width: 60px;
+    height: 20px;
+    margin-left: -30px;
+    transform: rotate(-4deg);
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(45, 91, 209, 0.2) 0 7px,
+      rgba(45, 91, 209, 0.3) 7px 14px
+    );
+    clip-path: polygon(
+      0 8%, 6% 0, 12% 10%, 18% 0, 82% 0, 88% 10%, 94% 0, 100% 8%,
+      100% 92%, 94% 100%, 88% 90%, 82% 100%, 18% 100%, 12% 90%, 6% 100%, 0 92%
+    );
+    box-shadow: 0 1px 2px rgba(31, 36, 48, 0.12);
+  }
+
+  /* Sublinhado à mão para o item ativo do menu. */
+  .sublinhado-mao {
+    position: relative;
+  }
+  .sublinhado-mao::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    bottom: -5px;
+    height: 6px;
+    border-bottom: 2px solid var(--acento);
+    border-radius: 0 0 50% 40%;
+    transform: rotate(-1deg);
+  }
+}
+
+/* =====================================================================
+   A capa — o único objeto com profundidade na página. Canto um pouco
+   arredondado, que é o que deixa casual; o fio de lombada à esquerda e o
+   anel de 1px continuam, senão a imagem vira adesivo.
+   ===================================================================== */
+
+@layer components {
+  .capa {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--papel-cartao);
+    box-shadow:
+      0 1px 2px rgba(31, 36, 48, 0.08),
+      0 10px 20px -10px rgba(31, 36, 48, 0.3);
+  }
+
+  .capa::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+      to right,
+      rgba(31, 36, 48, 0.2) 0,
+      rgba(31, 36, 48, 0.06) 4px,
+      rgba(31, 36, 48, 0) 12px
+    );
+    box-shadow: inset 0 0 0 1px rgba(31, 36, 48, 0.08);
+  }
+}
+
+/* A grade entra de uma vez, com um desvanecer curto. Sem escalonamento:
+   filtrar não pode virar espetáculo — foi queixa explícita. */
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.surgir {
+  animation: surgir 180ms ease-out both;
+}
+
+/* Entrada de página: o conteúdo sobe um passo curto e aparece. Vale para
+   qualquer rota, porque no App Router trocar de página desmonta o <main>
+   antigo e monta outro — a animação roda sozinha a cada navegação.
+
+   Vai no conteúdo, nunca no <main> de altura cheia: deslocar o <main> 8px
+   estourava a altura da tela, a barra de rolagem aparecia durante a
+   animação e sumia no fim — um tranco. E a margem vermelha e os furos são
+   o papel, não o conteúdo: ficam parados. */
+@keyframes entrada {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* `backwards`, não `both`: terminada a animação, o `transform` sai de vez.
+   Preso no fim (com `both`), ele fazia de todo `.entrada` a referência dos
+   elementos `fixed` de dentro — a tela cheia do mapa mental ficava presa na
+   coluna em vez de cobrir a janela. */
+.entrada {
+  animation: entrada 280ms cubic-bezier(0.22, 0.85, 0.28, 1) backwards;
+}
+
+/* Folha que sobe do pé da tela, no celular: a ficha do livro, o "Aa". */
+@keyframes subir {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.subir {
+  animation: subir 220ms cubic-bezier(0.22, 0.85, 0.28, 1) backwards;
+}
+/* O menu que no computador abre embaixo do botão e no celular sobe do pé. */
+@media (width < 40rem) {
+  .folha-celular {
+    animation: subir 220ms cubic-bezier(0.22, 0.85, 0.28, 1) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surgir,
+  .subir,
+  .folha-celular,
+  .entrada {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* =====================================================================
+   Leitor — a mesa de leitura. A página do livro é o centro; em volta,
+   barras finas que somem enquanto você lê (modo foco) e voltam quando o
+   mouse chega à borda. Cada tema troca as variáveis `--l-*` de uma vez:
+   barras, gavetas e menus acompanham o fundo do livro.
+   ===================================================================== */
+
+.leitor {
+  --l-mesa: #eceef2;
+  --l-barra: rgb(255 255 255 / 0.94);
+  --l-cartao: #ffffff;
+  --l-tinta: #1f2430;
+  --l-tinta-2: #5b6272;
+  --l-fio: #e3e7ef;
+  --l-realce: var(--acento-fundo);
+  --l-realce-tinta: var(--acento-forte);
+  --l-pilula: rgb(31 36 48 / 0.9);
+  --l-sombra: 0 12px 32px -12px rgb(31 36 48 / 0.35), 0 0 0 1px rgb(31 36 48 / 0.06);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--l-mesa);
+  color: var(--l-tinta);
+  /* Entrada só em opacidade: deslocar um contêiner de 100dvh faria a barra
+     de rolagem piscar durante a animação. */
+  animation: surgir 260ms ease-out both;
+}
+
+/* O parceiro fora do leitor, na página do artigo: as mesmas variáveis, nas
+   cores do papel da página. */
+.tema-artigo {
+  --l-cartao: var(--papel-cartao);
+  --l-tinta: var(--tinta);
+  --l-tinta-2: var(--tinta-2);
+  --l-fio: var(--fio);
+  --l-realce: var(--acento-fundo);
+  --l-realce-tinta: var(--acento-forte);
+}
+
+/* Sépia: tinta 9,8:1 e tinta-2 5,6:1 sobre a barra. */
+.leitor-sepia {
+  --l-mesa: #e8ddc6;
+  --l-barra: rgb(247 240 225 / 0.95);
+  --l-cartao: #f8f2e4;
+  --l-tinta: #3b3426;
+  --l-tinta-2: #6b604c;
+  --l-fio: #dccfb4;
+  --l-realce: #eadfc4;
+  --l-realce-tinta: #4a3c20;
+}
+
+/* Escuro: tinta 14:1 e tinta-2 7:1 sobre a barra. */
+.leitor-escuro {
+  --l-mesa: #111214;
+  --l-barra: rgb(26 27 30 / 0.95);
+  --l-cartao: #1c1d21;
+  --l-tinta: #e7e7ea;
+  --l-tinta-2: #a3a6ae;
+  --l-fio: #2c2e33;
+  --l-realce: rgb(255 255 255 / 0.09);
+  --l-realce-tinta: #ffffff;
+  --l-pilula: rgb(44 45 50 / 0.96);
+  --l-sombra: 0 12px 32px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+
+/* A letra à mão das gavetas: a caneta azul não passa de 3:1 no escuro,
+   então lá ela clareia (8,1:1). */
+.leitor-escuro .t-mao {
+  color: #8fb0ff;
+}
+
+/* Barras e pílula: sobem e descem em vez de piscar. */
+.leitor-barra {
+  transition:
+    transform 220ms cubic-bezier(0.22, 0.85, 0.28, 1),
+    opacity 220ms ease;
+}
+.leitor-barra[data-escondida="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Botão de ícone das barras. */
+.leitor-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--l-tinta-2);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.leitor-icone:hover,
+.leitor-icone[aria-pressed="true"],
+.leitor-icone[aria-expanded="true"] {
+  background: var(--l-realce);
+  color: var(--l-realce-tinta);
+}
+.leitor-icone:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+.leitor-icone:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Menus flutuantes e gavetas. */
+.leitor-cartao {
+  background: var(--l-cartao);
+  color: var(--l-tinta);
+  box-shadow: var(--l-sombra);
+}
+
+/* Escolha em "chip": tema, modo de leitura. */
+.leitor-chip {
+  flex: 1;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--l-fio);
+  font-size: 12px;
+  color: var(--l-tinta);
+}
+/* No toque, alvo de dedo: 40px, não 32. */
+@media (pointer: coarse) {
+  .leitor-chip {
+    height: 40px;
+  }
+  .leitor-icone {
+    width: 40px;
+    height: 40px;
+  }
+}
+.leitor-chip[aria-pressed="true"] {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 1px var(--acento);
+}
+
+/* A barra de progresso que também folheia: fina em repouso, com o botão de
+   arrastar só aparecendo quando o mouse passa. */
+.leitor-folhear {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+.leitor-folhear::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--acento) var(--feito, 0%),
+    var(--l-fio) var(--feito, 0%)
+  );
+}
+.leitor-folhear::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--acento) var(--feito, 0%),
+    var(--l-fio) var(--feito, 0%)
+  );
+}
+.leitor-folhear::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
+  border-radius: 999px;
+  background: var(--acento);
+  border: 2px solid var(--l-cartao);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.leitor-folhear::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--acento);
+  border: 2px solid var(--l-cartao);
+  opacity: 0;
+}
+.leitor-folhear:hover::-webkit-slider-thumb,
+.leitor-folhear:focus-visible::-webkit-slider-thumb,
+.leitor-folhear:active::-webkit-slider-thumb {
+  opacity: 1;
+}
+.leitor-folhear:hover::-moz-range-thumb,
+.leitor-folhear:focus-visible::-moz-range-thumb {
+  opacity: 1;
+}
+.leitor-folhear:focus-visible {
+  outline: none;
+}
+
+.leitor-palco {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* A área do EPUB fica entre as barras: o epub.js mede o elemento para
+   paginar, então o espaço delas é tirado com posição, não com recuo. */
+.leitor-area {
+  position: absolute;
+  /* Dos lados, a margem escolhida no "Aa": a coluna de texto tem largura
+     máxima (--coluna), como no Kindle do computador — linha longa cansa. */
+  inset: 52px max(24px, calc((100% - var(--coluna, 100%)) / 2)) 48px;
+}
+
+/* Os grifos do e-book: o epub.js desenha num SVG por cima do iframe, e o
+   multiply do retângulo só mistura dentro do SVG — o amarelo cobria a letra
+   e ela saía desbotada. Misturando o SVG inteiro com o iframe, a letra fica
+   preta sobre o amarelo, como no Kindle. */
+.leitor-area .epub-view > svg {
+  mix-blend-mode: multiply;
+}
+.leitor-escuro .leitor-area .epub-view > svg {
+  mix-blend-mode: screen;
+}
+
+/* A folha do e-book: a coluna de texto com uma margem de papel em volta,
+   sobre a mesa (--l-mesa), como a página do PDF. Sem ela, tudo branco de
+   ponta a ponta parecia não ter página. */
+.leitor-folha {
+  position: absolute;
+  /* De cima a baixo da tela: com folga embaixo, a mesa aparecia sob o
+     rodapé. */
+  inset: 0 max(0px, calc((100% - var(--coluna, 100%)) / 2 - 64px));
+  box-shadow:
+    0 0 0 1px rgb(35 32 26 / 0.06),
+    0 10px 24px -10px rgb(35 32 26 / 0.3);
+}
+
+/* Rolando, quem rola é a caixa do epub.js: sem barra, como no Kindle. A
+   roda (também nas margens) e o rodapé bastam. */
+.leitor-area .epub-container {
+  scrollbar-width: none;
+  /* O epub.js já compensa a rolagem quando um capítulo de cima cresce ou
+     sai; com a ancoragem do navegador compensando junto, o texto dava um
+     tranco para cima e voltava. */
+  overflow-anchor: none;
+}
+.leitor-area .epub-container::-webkit-scrollbar {
+  display: none;
+}
+/* Rolando, o texto vai até o pé da folha (sem degradê nas bordas: ficou
+   feio). */
+.leitor-area-rolando {
+  bottom: 0;
+}
+
+.leitor-palco-pdf {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  /* `safe`: com zoom maior que a tela, centralizar puro empurraria metade
+     da página para fora pela esquerda, onde a rolagem não alcança. */
+  align-items: safe center;
+  /* Em cima e embaixo, o lugar das barras. */
+  padding: 60px 20px 64px;
+}
+
+.palco-rolagem {
+  gap: 18px;
+  justify-content: flex-start;
+}
+
+.palco-pagina {
+  justify-content: safe center;
+}
+
+/* Duas páginas lado a lado, como um livro aberto. */
+.palco-duas {
+  flex-direction: row;
+  justify-content: safe center;
+  align-items: safe center;
+  gap: 4px;
+}
+
+/* Mão para arrastar: o texto deixa de ser selecionável. */
+.palco-mao {
+  cursor: grab;
+}
+.palco-mao:active {
+  cursor: grabbing;
+}
+.palco-mao .textLayer {
+  pointer-events: none;
+}
+
+.pdf-pagina {
+  position: relative;
+  flex-shrink: 0;
+  background: #fff;
+  line-height: 0;
+  box-shadow:
+    0 0 0 1px rgb(35 32 26 / 0.06),
+    0 10px 24px -10px rgb(35 32 26 / 0.3);
+}
+
+.pdf-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Temas também na página do PDF: sépia amarela o papel; o escuro inverte
+   as cores e gira o matiz de volta, para as imagens não virarem negativo. */
+.leitor-sepia .pdf-canvas {
+  filter: sepia(0.28) saturate(1.05) brightness(0.98);
+}
+.leitor-escuro .pdf-canvas {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+.leitor-escuro .pdf-pagina {
+  background: #1a1a1a;
+}
+
+/* Camadas por cima da página, em ordem: grifos, texto (seleção), desenho,
+   marcas de nota. */
+.pdf-grifos {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.leitor-escuro .pdf-grifos {
+  mix-blend-mode: screen;
+  opacity: 0.45;
+}
+.pdf-pagina .textLayer {
+  z-index: 2;
+}
+.pdf-desenho {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  touch-action: none;
+}
+.pdf-desenho[data-ativo="true"] {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+.pdf-marcas {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  line-height: normal;
+}
+.pdf-marcas > * {
+  pointer-events: auto;
+}
+
+/* Achados da busca, pintados na camada de texto (que é transparente). */
+.textLayer mark.achado {
+  background: rgb(255 170 0 / 0.38);
+  color: transparent;
+  border-radius: 2px;
+}
+.textLayer mark.achado-atual {
+  background: rgb(255 120 0 / 0.55);
+}
+
+.leitor-aviso {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 13px;
+  color: var(--l-tinta-2);
+  pointer-events: none;
+}
+
+/* Camada de texto do pdf.js ------------------------------------- */
+/* Portado de node_modules/pdfjs-dist/web/pdf_viewer.css (bloco .textLayer).
+   O posicionamento de cada palavra vem daqui; mexer desalinha a seleção. */
+
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  color-scheme: only light;
+  z-index: 1;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.textLayer span,
+.textLayer br {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x))
+    scale(var(--min-font-size-inv));
+}
+
+.textLayer .markedContent {
+  display: contents;
+}
+
+.textLayer span[role="img"] {
+  user-select: none;
+  cursor: default;
+}
+
+/* A seleção na camada de texto. O texto dela precisa continuar
+   transparente também quando selecionado: a regra global de `::selection`
+   pintava de tinta, e aparecia por cima da página uma segunda letra, em
+   outra fonte e meio fora do lugar. O fundo é azul-caneta, e não amarelo:
+   selecionar ainda não é grifar — a cor sai da bolha. */
+.textLayer ::selection {
+  color: transparent;
+  background: color-mix(in srgb, var(--acento) 26%, transparent);
+}
+/* Quebras de linha selecionadas virariam faixas até a borda da página. */
+.textLayer br::selection {
+  background: transparent;
+}
+
+/* O "fim do conteúdo" do leitor do Firefox: enquanto se seleciona, ele
+   cobre a página (`.selecting`) e acompanha o ponto da seleção, para o
+   Chrome não esticar a seleção até o fim da página quando o mouse passa
+   por um espaço vazio. Ver `pdf/selecao.ts`. */
+.textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+.textLayer.selecting .endOfContent {
+  top: 0;
+}
+
+/* =====================================================================
+   Aba Artigos — recortes na grade e a folha de leitura.
+   ===================================================================== */
+
+@layer components {
+  /* A frase grifada do artigo, no cartão e na ficha: passada de
+     marca-texto amarelo, que continua de uma linha para a outra. */
+  .grifo-recorte {
+    padding: 1px 3px;
+    border-radius: 3px 7px 3px 8px / 7px 3px 8px 3px;
+    background: color-mix(in srgb, var(--caneta-amarelo) 88%, transparent);
+    color: inherit;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Lendo, a letra é maior e mais aberta — como no Kindle. O tamanho vem
+     do "A A" da barra, guardado no navegador. */
+  .leitura .editor-artigo[data-modo="ler"] .ProseMirror {
+    min-height: 0;
+    padding-bottom: 0;
+    font-size: var(--letra, 18px);
+    line-height: 1.8;
+  }
+  .leitura .editor-artigo[data-modo="ler"] h2 {
+    margin-top: 1.8em;
+  }
+
+  /* Folha pautada como fundo de tela cheia (a revisão de flashcards), igual
+     à do body. */
+  .folha-pautada {
+    background-color: var(--papel);
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0 27px,
+      var(--pauta) 27px 28px
+    );
+  }
+
+  /* O texto chegando da IA: cursor de caneta piscando no fim. */
+  .sendo-escrito > :last-child::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    margin-left: 3px;
+    vertical-align: -0.15em;
+    background: var(--acento);
+    animation: piscar 0.9s steps(1) infinite;
+  }
+}
+
+@keyframes piscar {
+  50% {
+    opacity: 0;
+  }
+}

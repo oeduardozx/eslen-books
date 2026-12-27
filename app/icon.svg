@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+  <!-- Uma página do caderno: papel, pauta azul, margem vermelha e o
+       marcador azul preso na borda de cima. Os traços são grossos de
+       propósito: na guia o ícone tem 16px, e traço fino some. O recorte
+       mantém pauta e margem dentro dos cantos arredondados. -->
+  <defs>
+    <clipPath id="folha">
+      <rect width="36" height="36" rx="9"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#folha)">
+    <rect width="36" height="36" fill="#fbfbf8"/>
+    <path d="M0 14.5h36M0 22.5h36M0 30.5h36" stroke="#b9c7e6" stroke-width="2.2"/>
+    <path d="M7 0v36" stroke="#e58a86" stroke-width="2.4"/>
+    <path d="M14 0h13v26l-6.5-5L14 26z" fill="#2d5bd1"/>
+  </g>
+</svg>
