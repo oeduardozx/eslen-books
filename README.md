@@ -3,6 +3,13 @@
 Uma biblioteca pessoal de EPUB e PDF que roda no seu computador: leitor com
 grifos e notas, estudo dos livros com IA e um painel do que você já leu.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/estante-escura.webp">
+  <img src="docs/imagens/estante.webp" alt="A estante: capas dos livros em grade e, à direita, a ficha do livro aberto, com a página em que a leitura parou">
+</picture>
+
+<sub>As telas usam uma biblioteca de exemplo, com clássicos em domínio público e capas desenhadas para ela.</sub>
+
 Nasceu de três problemas: perder a página em que parei, não achar onde estudar
 um livro de verdade e não enxergar o quanto já li.
 
@@ -22,6 +29,8 @@ filtros.
 - Reconhecimento de texto em PDF escaneado
 - PDF refeito como e-book, com letra ajustável
 
+![O leitor aberto em Dom Casmurro, com trechos grifados em azul, verde e amarelo](docs/imagens/leitor.webp)
+
 **Estudo com IA.** Cada livro tem o seu caderno.
 - Um professor que ensina um passo por vez e pede que você explique com as suas
   palavras
@@ -29,10 +38,14 @@ filtros.
 - Flashcards com revisão espaçada (FSRS)
 - Um parceiro de leitura, para conversar sobre a página aberta
 
+![A conversa com o professor, que pergunta, comenta a resposta e pede uma explicação com as próprias palavras](docs/imagens/estudo.webp)
+
 **Artigos e tradução.** Escreva, cole ou gere um artigo a partir de um vídeo do
 YouTube, e traduza PDFs inteiros.
 
 **Painel.** Meta do ano, calendário de leitura e livros terminados por mês.
+
+![O painel: a meta do ano como lombadas numa estante, o calendário do mês e os livros terminados](docs/imagens/painel.webp)
 
 ## Como rodar
 
@@ -77,6 +90,7 @@ Whisper, quando o navegador não tem o próprio.
 | `lib/` | Banco, leitura dos arquivos, IA, OCR e tradução |
 | `prisma/` | Modelos e migrações do banco |
 | `scripts/` | Trabalhos longos, atalho do Windows e arquivos de teste |
+| `docs/imagens/` | As telas deste README |
 
 A arquitetura está explicada no [CLAUDE.md](CLAUDE.md), e as decisões de design
 no [DESIGN.md](DESIGN.md).
